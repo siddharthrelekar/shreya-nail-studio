@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Appointment | Shreys Nail Studio Hubballi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="gold-shimmer-bar"><span>STUDIO APPOINTMENTS IN HUBBALLI &amp; PAN-INDIA CUSTOM PRESS-ON ORDERS</span></div>
+  <header class="navbar">
+    <a class="brand" href="index.html">
+      <div class="brand-emblem">S</div>
+      <div><h1>Shreys <span>Nail Studio</span></h1><p class="tagline">Women-Owned Luxury Nail Bar • Hubli</p></div>
+    </a>
+    <nav class="nav-actions">
+      <a class="nav-link btn-outline" href="menu.html">Price Menu</a>
+      <a class="nav-link btn-emerald active-page" href="book.html">Book Appointment</a>
+      <a class="nav-link btn-gold" href="client.html">Client Login / Points</a>
+      <a class="nav-link btn-ghost" href="owner.html">Owner Studio</a>
+    </nav>
+  </header>
+  <main>
+    <section class="section">
+      <div class="booking-card">
+        <div class="section-head left">
+          <span class="sub-label">INSTANT RESERVATION</span>
+          <h2>Book Your Nail Session</h2>
+          <p>Reserve your slot at our Gokul Road studio or order custom press-ons shipped across India.</p>
+        </div>
+        <form id="booking-form" class="form-grid">
+          <div class="field"><label>Your Full Name</label><input type="text" id="book-name" placeholder="e.g. Ananya Kulkarni" required /></div>
+          <div class="field"><label>WhatsApp Mobile Number</label><input type="tel" id="book-phone" placeholder="10-digit mobile number" maxlength="10" required /></div>
+          <div class="field"><label>Select Service</label><select id="book-service" required></select></div>
+          <div class="field">
+            <label>Service Mode</label>
+            <select id="book-mode">
+              <option value="Studio Visit (Hubballi)">Studio Visit (Gokul Rd, Hubballi)</option>
+              <option value="Pan-India Press-On Delivery">Custom Press-Ons (India Delivery)</option>
+            </select>
+          </div>
+          <div id="presson-size-panel" class="field full size-guide-box hidden">
+            <div class="size-guide-header">
+              <div><span class="sub-label">CUSTOM FIT GUARANTEE</span><h4>Press-On Nail Size Guide (Thumb to Pinky in mm)</h4></div>
+              <button type="button" class="btn-outline btn-sm" onclick="toggleMeasureHelp()">? How to Measure</button>
+            </div>
+            <div id="measure-help-tip" class="measure-tip hidden"><strong>30-Second Tape Method:</strong> Place clear tape across the widest part of each nail bed, mark both edges with a pen, peel off, and measure the distance between marks in millimeters (mm) using a ruler.</div>
+            <div class="preset-pills" id="size-presets">
+              <button type="button" class="preset-btn" data-preset="XS" onclick="applySizePreset('XS')">XS (14, 11, 12, 11, 8 mm)</button>
+              <button type="button" class="preset-btn active" data-preset="S" onclick="applySizePreset('S')">S (15, 11, 12, 11, 9 mm)</button>
+              <button type="button" class="preset-btn" data-preset="M" onclick="applySizePreset('M')">M (16, 12, 13, 12, 9 mm)</button>
+              <button type="button" class="preset-btn" data-preset="L" onclick="applySizePreset('L')">L (18, 13, 14, 13, 10 mm)</button>
+              <button type="button" class="preset-btn" data-preset="CUSTOM" onclick="applySizePreset('CUSTOM')">Custom mm</button>
+            </div>
+            <div class="finger-grid">
+              <div class="finger-cell"><label>Thumb (mm)</label><input type="number" id="sz-thumb" min="10" max="22" value="15" oninput="markCustomPreset()" /></div>
+              <div class="finger-cell"><label>Index (mm)</label><input type="number" id="sz-index" min="8" max="18" value="11" oninput="markCustomPreset()" /></div>
+              <div class="finger-cell"><label>Middle (mm)</label><input type="number" id="sz-middle" min="9" max="19" value="12" oninput="markCustomPreset()" /></div>
+              <div class="finger-cell"><label>Ring (mm)</label><input type="number" id="sz-ring" min="8" max="18" value="11" oninput="markCustomPreset()" /></div>
+              <div class="finger-cell"><label>Pinky (mm)</label><input type="number" id="sz-pinky" min="6" max="15" value="9" oninput="markCustomPreset()" /></div>
+              <div class="finger-cell">
+                <label>Nail Shape</label>
+                <select id="sz-shape">
+                  <option value="Almond">Almond</option>
+                  <option value="Coffin / Ballerina">Coffin / Ballerina</option>
+                  <option value="Square">Square</option>
+                  <option value="Stiletto">Stiletto</option>
+                  <option value="Short Oval">Short Oval</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-top: 12px;">
+              <label>Delivery Address &amp; Pincode (For Pan-India Shipping)</label>
+              <input type="text" id="book-address" placeholder="House/Flat No, Street, City, State &amp; 6-digit Pincode" />
+            </div>
+          </div>
+          <div class="field"><label>Preferred Date / Dispatch By</label><input type="date" id="book-date" required /></div>
+          <div class="field">
+            <label>Preferred Time Slot</label>
+            <select id="book-time"><option>11:00 AM</option><option>01:00 PM</option><option>03:00 PM</option><option>05:00 PM</option><option>07:00 PM</option></select>
+          </div>
+          <div class="field full"><label>Nail Art Inspo / Custom Notes (Extra on designs)</label><input type="text" id="book-notes" placeholder="Describe colors, chrome, 3D charms, or paste Instagram inspo note..." /></div>
+          <div class="field full"><button type="submit" class="btn-gold btn-lg full-btn">Confirm Booking &amp; Send on WhatsApp</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="footer-grid">
+      <div><h3>Shreys Nail Studio</h3><p>Beautiful Nails. Confident You. Women-owned luxury nail studio in Hubballi.</p></div>
+      <div><h4>Studio Address</h4><p>HNO-20, SilverTown 2nd Main Road, Nehru Nagar 4th Cross, Gokul Rd, Hubballi, Karnataka 580030</p></div>
+      <div><h4>Connect &amp; Book</h4><p>WhatsApp / Call: <a href="https://wa.me/919108683520" target="_blank">+91 91086 83520</a></p><p>Instagram: <a href="https://instagram.com/shreys_nail_studio" target="_blank">@shreys_nail_studio</a></p></div>
+    </div>
+    <p class="copyright">2026 Shreys Nail Studio • Hubballi</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

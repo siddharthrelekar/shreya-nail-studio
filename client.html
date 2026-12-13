@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Loyalty Vault | Shreys Nail Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="gold-shimmer-bar"><span>SHREYS VIP GLAM POINTS • 100 WELCOME BONUS POINTS FOR NEW MEMBERS</span></div>
+  <header class="navbar">
+    <a class="brand" href="index.html">
+      <div class="brand-emblem">S</div>
+      <div><h1>Shreys <span>Nail Studio</span></h1><p class="tagline">Women-Owned Luxury Nail Bar • Hubli</p></div>
+    </a>
+    <nav class="nav-actions">
+      <a class="nav-link btn-outline" href="menu.html">Price Menu</a>
+      <a class="nav-link btn-emerald" href="book.html">Book Appointment</a>
+      <a class="nav-link btn-gold active-page" href="client.html">Client Login / Points</a>
+      <a class="nav-link btn-ghost" href="owner.html">Owner Studio</a>
+    </nav>
+  </header>
+  <main>
+    <section class="section" id="client-auth-section">
+      <div class="auth-page-card">
+        <span class="sub-label">GLAM LOYALTY VAULT</span>
+        <h2>Client Login / Register</h2>
+        <p>Enter your mobile number &amp; 4-digit PIN. New clients receive <strong>100 Welcome Points</strong> automatically!</p>
+        <form id="client-login-form">
+          <input type="text" id="auth-client-name" placeholder="Your Name (Required for new members)" />
+          <input type="tel" id="auth-client-phone" placeholder="10-Digit Mobile Number" maxlength="10" required />
+          <input type="password" id="auth-client-pin" placeholder="4-Digit PIN (Default: 1234)" maxlength="4" required />
+          <button type="submit" class="btn-gold full-btn">Access My Glam Points</button>
+        </form>
+      </div>
+    </section>
+    <section id="client-dashboard" class="section hidden">
+      <div class="dashboard-box">
+        <div class="dash-header">
+          <div><span class="sub-label">CLIENT LOYALTY VAULT</span><h2 id="client-welcome">Welcome Back</h2><p id="client-phone-display"></p></div>
+          <div class="dash-actions"><a class="nav-link btn-gold" href="book.html">+ New Booking</a><button class="btn-outline" onclick="logoutClient()">Logout</button></div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card gold-glow"><span>Available Glam Points</span><strong id="client-points">0</strong><small>100 Pts = Rs.100 Discount</small></div>
+          <div class="kpi-card"><span>Total Studio Visits</span><strong id="client-visits">0</strong><small>VIP Member</small></div>
+          <div class="kpi-card"><span>Lifetime Glow Spend</span><strong id="client-spent">Rs.0</strong><small>Shreys Privilege</small></div>
+        </div>
+        <h3 class="sub-heading">Your Appointment &amp; Order History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date &amp; Slot</th><th>Service</th><th>Mode &amp; Fit</th><th>Amount</th><th>Points Earned</th><th>Status</th></tr></thead>
+            <tbody id="client-bookings-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="footer-grid">
+      <div><h3>Shreys Nail Studio</h3><p>Beautiful Nails. Confident You. Women-owned luxury nail studio in Hubballi.</p></div>
+      <div><h4>Studio Address</h4><p>HNO-20, SilverTown 2nd Main Road, Nehru Nagar 4th Cross, Gokul Rd, Hubballi, Karnataka 580030</p></div>
+      <div><h4>Connect &amp; Book</h4><p>WhatsApp / Call: <a href="https://wa.me/919108683520" target="_blank">+91 91086 83520</a></p><p>Instagram: <a href="https://instagram.com/shreys_nail_studio" target="_blank">@shreys_nail_studio</a></p></div>
+    </div>
+    <p class="copyright">2026 Shreys Nail Studio • Hubballi</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
