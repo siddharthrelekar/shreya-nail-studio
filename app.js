@@ -58,6 +58,8 @@ const SIZE_PRESETS = {
 };
 
 let activePreset = "S";
+let bookingClientPoints = 0;
+let bookingClientExists = false;
 
 const localDB = {
   getClients: () => JSON.parse(localStorage.getItem("shreys_clients") || "[]"),
@@ -92,7 +94,7 @@ function populateServiceSelect(selectId) {
   const el = document.getElementById(selectId);
   if (!el) return;
   el.innerHTML = SERVICE_MENU.flatMap(cat =>
-    cat.items.map(i => `<option value="${cat.category}|${i.name}|${i.price}">${i.name} — Rs.${i.price}${i.plus ? "+" : ""}</option>`)
+    cat.items.map(i => `<option value="${cat.category}|${i.name}|${i.price}|${i.plus ? 1 : 0}">${i.name} — Rs.${i.price}${i.plus ? "+" : ""}</option>`)
   ).join("");
 }
 
@@ -151,6 +153,15 @@ function getPressOnSizeSummary() {
   return `Size ${activePreset} [${t}-${i}-${m}-${r}-${p}mm] • ${shape}`;
 }
 
+async function getClientByPhone(phone) {
+  if (!phone || phone.length < 10) return null;
+  if (sb) {
+    const { data } = await sb.from("clients").select("*").eq("phone", phone).maybeSingle();
+    return data;
+  }
+  return localDB.getClients().find(c => c.phone === phone) || null;
+}
+
 async function upsertClient(phone, name, pin = "1234") {
   if (sb) {
     const { data: existing } = await sb.from("clients").select("*").eq("phone", phone).maybeSingle();
@@ -174,6 +185,30 @@ async function upsertClient(phone, name, pin = "1234") {
   }
 }
 
+async function adjustClientPoints(phone, deltaPoints, spentDelta = 0, visitsDelta = 0) {
+  if (sb) {
+    const { data: client } = await sb.from("clients").select("*").eq("phone", phone).maybeSingle();
+    if (!client) return;
+    const updatedPts = Math.max(0, Number(client.points || 0) + deltaPoints);
+    const updatedSpent = Math.max(0, Number(client.total_spent || 0) + spentDelta);
+    const updatedVisits = Math.max(0, Number(client.visits || 0) + visitsDelta);
+    await sb.from("clients").update({
+      points: updatedPts,
+      total_spent: updatedSpent,
+      visits: updatedVisits
+    }).eq("phone", phone);
+  } else {
+    const clients = localDB.getClients();
+    const idx = clients.findIndex(c => c.phone === phone);
+    if (idx > -1) {
+      clients[idx].points = Math.max(0, Number(clients[idx].points || 0) + deltaPoints);
+      clients[idx].total_spent = Math.max(0, Number(clients[idx].total_spent || 0) + spentDelta);
+      clients[idx].visits = Math.max(0, Number(clients[idx].visits || 0) + visitsDelta);
+      localDB.saveClients(clients);
+    }
+  }
+}
+
 async function createBookingRecord(payload) {
   if (sb) {
     const { data, error } = await sb.from("bookings").insert([payload]).select().single();
@@ -186,6 +221,77 @@ async function createBookingRecord(payload) {
     localDB.saveBookings(bookings);
     return row;
   }
+}
+
+// =========================================================
+// BOOKING PAGE POINTS LOOKUP & LIVE PRICE CALCULATION
+// =========================================================
+async function lookupBookingPoints() {
+  const phoneInput = document.getElementById("book-phone");
+  const availLabel = document.getElementById("book-avail-pts");
+  const nameInput = document.getElementById("book-name");
+  if (!phoneInput || !availLabel) return;
+
+  const phone = phoneInput.value.trim();
+  if (phone.length !== 10) {
+    availLabel.textContent = "Enter 10-digit mobile above";
+    bookingClientPoints = 0;
+    bookingClientExists = false;
+    recalculateBookingPrice();
+    return;
+  }
+
+  availLabel.textContent = "Checking vault...";
+  const client = await getClientByPhone(phone);
+  if (client) {
+    bookingClientExists = true;
+    bookingClientPoints = Number(client.points || 0);
+    availLabel.textContent = `${bookingClientPoints} Glam Points (Worth Rs.${bookingClientPoints})`;
+    if (nameInput && !nameInput.value.trim() && client.name) {
+      nameInput.value = client.name;
+    }
+  } else {
+    bookingClientExists = false;
+    bookingClientPoints = 100;
+    availLabel.textContent = `100 Welcome Bonus Points (New Member!)`;
+  }
+  recalculateBookingPrice();
+}
+
+function applyMaxBookingPoints() {
+  const serviceEl = document.getElementById("book-service");
+  const useInput = document.getElementById("book-use-pts");
+  if (!serviceEl || !useInput) return;
+
+  const basePrice = Number(serviceEl.value.split("|")[2] || 0);
+  const maxUsable = Math.min(bookingClientPoints, basePrice);
+  useInput.value = maxUsable;
+  recalculateBookingPrice();
+}
+
+function recalculateBookingPrice() {
+  const serviceEl = document.getElementById("book-service");
+  const useInput = document.getElementById("book-use-pts");
+  const baseEl = document.getElementById("summary-base-price");
+  const discEl = document.getElementById("summary-pts-discount");
+  const finalEl = document.getElementById("summary-final-price");
+  if (!serviceEl || !useInput || !baseEl) return;
+
+  const parts = serviceEl.value.split("|");
+  const basePrice = Number(parts[2] || 0);
+  const plusSuffix = parts[3] === "1" ? "+" : "";
+
+  let requestedPts = Math.max(0, Math.floor(Number(useInput.value) || 0));
+  const maxAllowed = Math.min(bookingClientPoints, basePrice);
+  if (requestedPts > maxAllowed) {
+    requestedPts = maxAllowed;
+    useInput.value = requestedPts;
+  }
+
+  const finalPrice = Math.max(0, basePrice - requestedPts);
+  baseEl.textContent = `Rs.${basePrice.toLocaleString("en-IN")}${plusSuffix}`;
+  discEl.textContent = `- Rs.${requestedPts.toLocaleString("en-IN")} (${requestedPts} Pts)`;
+  finalEl.textContent = `Rs.${finalPrice.toLocaleString("en-IN")}${plusSuffix}`;
 }
 
 function initBookingPage() {
@@ -207,9 +313,25 @@ function initBookingPage() {
     }
   }
 
-  document.getElementById("book-service").addEventListener("change", syncPressOnPanelVisibility);
+  const savedPhone = sessionStorage.getItem("shreys_client_phone");
+  if (savedPhone) {
+    document.getElementById("book-phone").value = savedPhone;
+    lookupBookingPoints();
+  }
+
+  document.getElementById("book-phone").addEventListener("input", () => {
+    if (document.getElementById("book-phone").value.trim().length === 10) {
+      lookupBookingPoints();
+    }
+  });
+
+  document.getElementById("book-service").addEventListener("change", () => {
+    syncPressOnPanelVisibility();
+    recalculateBookingPrice();
+  });
   document.getElementById("book-mode").addEventListener("change", syncPressOnPanelVisibility);
   syncPressOnPanelVisibility();
+  recalculateBookingPrice();
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -224,13 +346,23 @@ function initBookingPage() {
     const address = document.getElementById("book-address").value.trim();
     const rawNotes = document.getElementById("book-notes").value.trim();
 
+    // Ensure client record exists (new users start with 100 welcome points)
+    const client = await upsertClient(phone, name);
+    const availablePts = Number(client.points || 0);
+    const requestedPts = Math.max(0, Math.floor(Number(document.getElementById("book-use-pts").value) || 0));
+    const redeemedPts = Math.min(requestedPts, availablePts, basePrice);
+    const finalPayable = Math.max(0, basePrice - redeemedPts);
+    const pointsToEarnOnComplete = Math.floor(finalPayable / 10);
+
+    // Reserve/deduct redeemed points immediately so they cannot be double-spent
+    if (redeemedPts > 0) {
+      await adjustClientPoints(phone, -redeemedPts, 0, 0);
+    }
+
     const fullNotes = [
       address ? `Address: ${address}` : "",
       rawNotes
     ].filter(Boolean).join(" | ");
-
-    await upsertClient(phone, name);
-    const pointsEarned = Math.floor(basePrice / 10);
 
     await createBookingRecord({
       client_phone: phone,
@@ -239,9 +371,9 @@ function initBookingPage() {
       service_name: serviceName,
       base_price: basePrice,
       design_addon: 0,
-      final_amount: basePrice,
-      points_redeemed: 0,
-      points_earned: pointsEarned,
+      final_amount: finalPayable,
+      points_redeemed: redeemedPts,
+      points_earned: pointsToEarnOnComplete,
       appointment_date: date,
       appointment_time: time,
       delivery_type: mode,
@@ -253,21 +385,32 @@ function initBookingPage() {
     const msg = encodeURIComponent(
       `New Booking — Shreys Nail Studio\n` +
       `• Client: ${name} (${phone})\n` +
-      `• Service: ${serviceName} (Rs.${basePrice}+)\n` +
+      `• Service: ${serviceName} (Base Rs.${basePrice}+)\n` +
+      (redeemedPts > 0 ? `• Glam Points Used: -${redeemedPts} Pts (Rs.${redeemedPts} OFF)\n` : "") +
+      `• Final Payable: Rs.${finalPayable}+\n` +
       `• Mode: ${mode}\n` +
       (sizeSummary ? `• Press-On Fit: ${sizeSummary}\n` : "") +
       (address ? `• Delivery Address: ${address}\n` : "") +
       `• Date & Slot: ${date} at ${time}\n` +
-      `• Inspo Notes: ${rawNotes || "Standard / Share on chat"}\n` +
-      `• Est. Glam Points: +${pointsEarned} Pts`
+      `• Inspo Notes: ${rawNotes || "Standard / Share on chat"}`
     );
     window.open(`https://wa.me/${STUDIO_WHATSAPP}?text=${msg}`, "_blank");
     form.reset();
+    bookingClientPoints = 0;
+    document.getElementById("book-avail-pts").textContent = "Enter 10-digit mobile above";
     syncPressOnPanelVisibility();
-    alert("Booking saved! Opening WhatsApp to confirm your slot with Shreys Nail Studio.");
+    recalculateBookingPrice();
+    alert(
+      redeemedPts > 0
+        ? `Booking submitted! ${redeemedPts} Glam Points applied (New Payable: Rs.${finalPayable}). Opening WhatsApp...`
+        : "Booking saved! Opening WhatsApp to confirm your slot with Shreys Nail Studio."
+    );
   });
 }
 
+// =========================================================
+// CLIENT PORTAL
+// =========================================================
 function initClientPage() {
   const loginForm = document.getElementById("client-login-form");
   if (!loginForm) return;
@@ -328,8 +471,11 @@ async function loadClientVault(phone) {
         <td>${b.appointment_date} • ${b.appointment_time}</td>
         <td><strong>${b.service_name}</strong><br><small>${b.inspo_notes || ""}</small></td>
         <td>${b.delivery_type}${b.presson_size ? `<br><small style="color:var(--gold-light)">${b.presson_size}</small>` : ""}</td>
-        <td>Rs.${b.final_amount}</td>
-        <td>+${b.points_earned} Pts</td>
+        <td>
+          <strong>Rs.${b.final_amount}</strong>
+          ${b.points_redeemed > 0 ? `<br><small style="color:#6ee7b7">(-${b.points_redeemed} pts used)</small>` : ""}
+        </td>
+        <td>${b.status === "Declined" ? "0 Pts (Refunded)" : `+${b.points_earned} Pts`}</td>
         <td><span class="status-pill status-${b.status}">${b.status}</span></td>
       </tr>
     `).join("")
@@ -342,6 +488,9 @@ function logoutClient() {
   document.getElementById("client-auth-section").classList.remove("hidden");
 }
 
+// =========================================================
+// OWNER PORTAL (COMPLETE OR DECLINE WITH POINTS REFUND)
+// =========================================================
 function initOwnerPage() {
   const ownerForm = document.getElementById("owner-login-form");
   if (!ownerForm) return;
@@ -370,12 +519,13 @@ function initOwnerPage() {
       const name = document.getElementById("walkin-name").value.trim();
       const phone = document.getElementById("walkin-phone").value.trim();
       const [category, serviceName, baseStr] = document.getElementById("walkin-service").value.split("|");
-      const finalAmount = Number(document.getElementById("walkin-amount").value);
-      const redeemPts = Number(document.getElementById("walkin-redeem").value) || 0;
-      const earnedPts = Math.floor(finalAmount / 10);
+      const rawBill = Number(document.getElementById("walkin-amount").value);
+      const redeemPts = Math.max(0, Number(document.getElementById("walkin-redeem").value) || 0);
 
       const client = await upsertClient(phone, name);
-      const newPoints = Math.max(0, client.points - redeemPts) + earnedPts;
+      const validRedeem = Math.min(redeemPts, Number(client.points || 0), rawBill);
+      const finalAmount = Math.max(0, rawBill - validRedeem);
+      const earnedPts = Math.floor(finalAmount / 10);
 
       await createBookingRecord({
         client_phone: phone,
@@ -383,9 +533,9 @@ function initOwnerPage() {
         service_category: category,
         service_name: serviceName,
         base_price: Number(baseStr),
-        design_addon: Math.max(0, finalAmount - Number(baseStr)),
+        design_addon: Math.max(0, rawBill - Number(baseStr)),
         final_amount: finalAmount,
-        points_redeemed: redeemPts,
+        points_redeemed: validRedeem,
         points_earned: earnedPts,
         appointment_date: new Date().toISOString().split("T")[0],
         appointment_time: "Walk-In",
@@ -395,26 +545,11 @@ function initOwnerPage() {
         status: "Completed"
       });
 
-      if (sb) {
-        await sb.from("clients").update({
-          points: newPoints,
-          total_spent: Number(client.total_spent) + finalAmount,
-          visits: client.visits + 1
-        }).eq("phone", phone);
-      } else {
-        const clients = localDB.getClients();
-        const cIdx = clients.findIndex(c => c.phone === phone);
-        if (cIdx > -1) {
-          clients[cIdx].points = newPoints;
-          clients[cIdx].total_spent += finalAmount;
-          clients[cIdx].visits += 1;
-          localDB.saveClients(clients);
-        }
-      }
+      await adjustClientPoints(phone, earnedPts - validRedeem, finalAmount, 1);
 
       walkinForm.reset();
       await loadOwnerData();
-      alert(`Walk-in completed! ${name} earned +${earnedPts} Glam Points (Balance: ${newPoints} Pts).`);
+      alert(`Walk-in completed! Final Bill: Rs.${finalAmount}. Redeemed: ${validRedeem} Pts | Earned: +${earnedPts} Pts.`);
     });
   }
 }
@@ -461,36 +596,44 @@ async function loadOwnerData() {
     <tr>
       <td><strong>${b.client_name}</strong><br><small>${b.client_phone}</small></td>
       <td>
-        <strong>${b.service_name}</strong>
+        <strong>${b.service_name}</strong> (Base Rs.${b.base_price})
         ${b.presson_size ? `<br><small style="color:var(--gold-light)">${b.presson_size}</small>` : ""}
         <br><small>${b.delivery_type} ${b.inspo_notes ? "• " + b.inspo_notes : ""}</small>
       </td>
       <td>${b.appointment_date}<br><small>${b.appointment_time}</small></td>
-      <td><strong>Rs.${b.final_amount}</strong><br><small>+${b.points_earned} pts</small></td>
+      <td>
+        <strong>Rs.${b.final_amount}</strong>
+        ${b.points_redeemed > 0 ? `<br><small style="color:#f6e299">Used: ${b.points_redeemed} pts</small>` : ""}
+        <br><small>+${b.points_earned} pts on complete</small>
+      </td>
       <td><span class="status-pill status-${b.status}">${b.status}</span></td>
       <td>
-        ${b.status === "Pending" ? `<button class="btn-gold" onclick="completeBooking('${b.id}', '${b.client_phone}', ${b.final_amount})">Complete &amp; Add Pts</button>` : "Settled"}
+        ${b.status === "Pending"
+          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+               <button class="btn-gold btn-sm" onclick="completeBooking('${b.id}', '${b.client_phone}', ${b.final_amount}, ${b.points_redeemed || 0})">Complete</button>
+               <button class="btn-outline btn-sm" style="border-color:#f87171; color:#fca5a5;" onclick="declineBooking('${b.id}', '${b.client_phone}', ${b.points_redeemed || 0})">Decline</button>
+             </div>`
+          : (b.status === "Completed" ? "Completed" : "Declined (Pts Refunded)")}
       </td>
     </tr>
   `).join("");
 }
 
-async function completeBooking(bookingId, phone, defaultAmount) {
-  const customBill = prompt("Confirm final bill amount in Rs. (add extra if custom nail art was done):", defaultAmount);
+async function completeBooking(bookingId, phone, defaultPayable, redeemedPts) {
+  const customBill = prompt(
+    `Confirm final payable amount in Rs. (already discounted by ${redeemedPts} pts; add extra if custom nail art was done):`,
+    defaultPayable
+  );
   if (customBill === null) return;
-  const finalAmount = Number(customBill) || defaultAmount;
+  const finalAmount = Math.max(0, Number(customBill) || 0);
   const earnedPts = Math.floor(finalAmount / 10);
 
   if (sb) {
-    await sb.from("bookings").update({ status: "Completed", final_amount: finalAmount, points_earned: earnedPts }).eq("id", bookingId);
-    const { data: client } = await sb.from("clients").select("*").eq("phone", phone).single();
-    if (client) {
-      await sb.from("clients").update({
-        points: client.points + earnedPts,
-        total_spent: Number(client.total_spent) + finalAmount,
-        visits: client.visits + 1
-      }).eq("phone", phone);
-    }
+    await sb.from("bookings").update({
+      status: "Completed",
+      final_amount: finalAmount,
+      points_earned: earnedPts
+    }).eq("id", bookingId);
   } else {
     const bookings = localDB.getBookings();
     const idx = bookings.findIndex(b => b.id === bookingId);
@@ -500,16 +643,48 @@ async function completeBooking(bookingId, phone, defaultAmount) {
       bookings[idx].points_earned = earnedPts;
       localDB.saveBookings(bookings);
     }
-    const clients = localDB.getClients();
-    const cIdx = clients.findIndex(c => c.phone === phone);
-    if (cIdx > -1) {
-      clients[cIdx].points += earnedPts;
-      clients[cIdx].total_spent += finalAmount;
-      clients[cIdx].visits += 1;
-      localDB.saveClients(clients);
+  }
+
+  // Redeemed points remain permanently deducted; add newly earned points + visit count
+  await adjustClientPoints(phone, earnedPts, finalAmount, 1);
+  await loadOwnerData();
+  alert(`Booking Completed! ${redeemedPts} redeemed points permanently deducted, and +${earnedPts} new Glam Points added.`);
+}
+
+async function declineBooking(bookingId, phone, redeemedPts) {
+  const ok = confirm(
+    redeemedPts > 0
+      ? `Decline this booking and refund ${redeemedPts} used Glam Points back to the client?`
+      : "Decline this booking?"
+  );
+  if (!ok) return;
+
+  if (sb) {
+    await sb.from("bookings").update({
+      status: "Declined",
+      points_earned: 0
+    }).eq("id", bookingId);
+  } else {
+    const bookings = localDB.getBookings();
+    const idx = bookings.findIndex(b => b.id === bookingId);
+    if (idx > -1) {
+      bookings[idx].status = "Declined";
+      bookings[idx].points_earned = 0;
+      localDB.saveBookings(bookings);
     }
   }
+
+  // Refund the points the client used when booking
+  if (redeemedPts > 0) {
+    await adjustClientPoints(phone, redeemedPts, 0, 0);
+  }
+
   await loadOwnerData();
+  alert(
+    redeemedPts > 0
+      ? `Booking Declined! ${redeemedPts} Glam Points have been refunded back to the client's account.`
+      : "Booking Declined."
+  );
 }
 
 renderMenuPage();

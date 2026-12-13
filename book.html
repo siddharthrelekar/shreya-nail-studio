@@ -33,9 +33,18 @@
           <p>Reserve your slot at our Gokul Road studio or order custom press-ons shipped across India.</p>
         </div>
         <form id="booking-form" class="form-grid">
-          <div class="field"><label>Your Full Name</label><input type="text" id="book-name" placeholder="e.g. Ananya Kulkarni" required /></div>
-          <div class="field"><label>WhatsApp Mobile Number</label><input type="tel" id="book-phone" placeholder="10-digit mobile number" maxlength="10" required /></div>
-          <div class="field"><label>Select Service</label><select id="book-service" required></select></div>
+          <div class="field">
+            <label>Your Full Name</label>
+            <input type="text" id="book-name" placeholder="e.g. Ananya Kulkarni" required />
+          </div>
+          <div class="field">
+            <label>WhatsApp Mobile Number</label>
+            <input type="tel" id="book-phone" placeholder="10-digit mobile number" maxlength="10" required />
+          </div>
+          <div class="field">
+            <label>Select Service</label>
+            <select id="book-service" required></select>
+          </div>
           <div class="field">
             <label>Service Mode</label>
             <select id="book-mode">
@@ -43,6 +52,43 @@
               <option value="Pan-India Press-On Delivery">Custom Press-Ons (India Delivery)</option>
             </select>
           </div>
+
+          <!-- GLAM POINTS REDEMPTION & LIVE PRICE BOX -->
+          <div class="field full size-guide-box" id="points-redeem-box">
+            <div class="size-guide-header">
+              <div>
+                <span class="sub-label">VIP GLAM POINTS REDEMPTION (1 PT = RS.1 OFF)</span>
+                <h4>Use Your Glam Points</h4>
+              </div>
+              <button type="button" class="btn-outline btn-sm" id="check-points-btn" onclick="lookupBookingPoints()">Check Available Points</button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <div style="font-size:0.9rem; color:var(--text-muted);">
+                Available Balance: <strong id="book-avail-pts" style="color:var(--gold-light); font-size:1.1rem;">Enter 10-digit mobile above</strong>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" id="book-use-pts" min="0" value="0" placeholder="Points to use" style="width:145px;" oninput="recalculateBookingPrice()" />
+                <button type="button" class="btn-emerald btn-sm" onclick="applyMaxBookingPoints()">Use Max</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; background:rgba(2,31,30,0.85); border:1px solid var(--border-gold); border-radius:14px; padding:14px;">
+              <div>
+                <span style="font-size:0.76rem; color:var(--text-muted); display:block;">Service Base Price</span>
+                <strong id="summary-base-price" style="font-size:1.2rem; color:var(--ivory);">Rs.799+</strong>
+              </div>
+              <div>
+                <span style="font-size:0.76rem; color:var(--text-muted); display:block;">Points Discount</span>
+                <strong id="summary-pts-discount" style="font-size:1.2rem; color:#6ee7b7;">- Rs.0</strong>
+              </div>
+              <div>
+                <span style="font-size:0.76rem; color:var(--text-muted); display:block;">Final Payable Price</span>
+                <strong id="summary-final-price" style="font-size:1.35rem; color:var(--gold-light);">Rs.799+</strong>
+              </div>
+            </div>
+          </div>
+
           <div id="presson-size-panel" class="field full size-guide-box hidden">
             <div class="size-guide-header">
               <div><span class="sub-label">CUSTOM FIT GUARANTEE</span><h4>Press-On Nail Size Guide (Thumb to Pinky in mm)</h4></div>
@@ -78,6 +124,7 @@
               <input type="text" id="book-address" placeholder="House/Flat No, Street, City, State &amp; 6-digit Pincode" />
             </div>
           </div>
+
           <div class="field"><label>Preferred Date / Dispatch By</label><input type="date" id="book-date" required /></div>
           <div class="field">
             <label>Preferred Time Slot</label>
