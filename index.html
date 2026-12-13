@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shreys Nail Studio | Luxury Nail Art &amp; Press-Ons Hubballi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="gold-shimmer-bar">
+    <span>BEAUTIFUL NAILS. CONFIDENT YOU. • HUBBALLI &amp; PAN-INDIA PRESS-ON DELIVERY</span>
+  </div>
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-emblem">S</div>
+      <div>
+        <h1>Shreys <span>Nail Studio</span></h1>
+        <p class="tagline">Women-Owned Luxury Nail Bar • Hubli</p>
+      </div>
+    </div>
+    <nav class="nav-actions">
+      <button class="btn-outline" onclick="scrollToSection('menu-section')">Price Menu</button>
+      <button class="btn-gold" id="nav-portal-btn" onclick="openAuthModal('client')">Client Login / Points</button>
+      <button class="btn-ghost" id="nav-owner-btn" onclick="openAuthModal('owner')">Owner Studio</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="badge-pill">4.9 Rated on Google • @shreys_nail_studio</div>
+      <h2>Where Emerald Luxury Meets <span>24K Nail Artistry</span></h2>
+      <p>
+        From flawless Gel-X &amp; Polygel extensions to custom handcrafted press-ons delivered across India. Earn <strong>Glam Points</strong> on every visit and unlock VIP studio rewards.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-gold btn-lg" onclick="scrollToSection('booking-section')">Book Appointment</button>
+        <button class="btn-emerald btn-lg" onclick="openAuthModal('client')">Check Loyalty Points</button>
+      </div>
+      <div class="hero-stats">
+        <div><strong>100 Pts</strong><span>Welcome Bonus</span></div>
+        <div><strong>Rs.10 = 1 Pt</strong><span>Every Service</span></div>
+        <div><strong>Pan-India</strong><span>Custom Press-Ons</span></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="vip-card">
+        <div class="vip-top">
+          <span>SHREYS VIP PRIVILEGE</span>
+          <span>GOLD TIER</span>
+        </div>
+        <div class="vip-mid">
+          <h3>Glam Rewards Pass</h3>
+          <p>Redeem points on Gel Polish, Nail Art Add-ons &amp; Removals</p>
+        </div>
+        <div class="vip-bottom">
+          <span>Gokul Rd, Hubballi</span>
+          <span>+91 91086 83520</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu-section" class="section">
+    <div class="section-head">
+      <span class="sub-label">OFFICIAL RATE CARD</span>
+      <h2>Curated Nail Menu</h2>
+      <p>Extra charges apply on custom designs. Share your inspo designs during booking.</p>
+    </div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </section>
+
+  <section id="booking-section" class="section booking-wrap">
+    <div class="booking-card">
+      <div class="section-head left">
+        <span class="sub-label">INSTANT RESERVATION</span>
+        <h2>Book Your Nail Session</h2>
+        <p>Reserve your slot at our Gokul Road studio or order custom press-ons shipped across India.</p>
+      </div>
+
+      <form id="booking-form" class="form-grid">
+        <div class="field">
+          <label>Your Full Name</label>
+          <input type="text" id="book-name" placeholder="e.g. Ananya Kulkarni" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp Mobile Number</label>
+          <input type="tel" id="book-phone" placeholder="10-digit mobile number" maxlength="10" required />
+        </div>
+        <div class="field">
+          <label>Select Service</label>
+          <select id="book-service" required></select>
+        </div>
+        <div class="field">
+          <label>Service Mode</label>
+          <select id="book-mode">
+            <option value="Studio Visit (Hubballi)">Studio Visit (Gokul Rd, Hubballi)</option>
+            <option value="Pan-India Press-On Delivery">Custom Press-Ons (India Delivery)</option>
+          </select>
+        </div>
+
+        <div id="presson-size-panel" class="field full size-guide-box hidden">
+          <div class="size-guide-header">
+            <div>
+              <span class="sub-label">CUSTOM FIT GUARANTEE</span>
+              <h4>Press-On Nail Size Guide (Thumb to Pinky in mm)</h4>
+            </div>
+            <button type="button" class="btn-outline btn-sm" onclick="toggleMeasureHelp()">? How to Measure</button>
+          </div>
+
+          <div id="measure-help-tip" class="measure-tip hidden">
+            <strong>30-Second Tape Method:</strong> Place clear tape across the widest part of each nail bed, mark both edges with a pen, peel off, and measure the distance between marks in millimeters (mm) using a ruler.
+          </div>
+
+          <div class="preset-pills" id="size-presets">
+            <button type="button" class="preset-btn" data-preset="XS" onclick="applySizePreset('XS')">XS (14, 11, 12, 11, 8 mm)</button>
+            <button type="button" class="preset-btn active" data-preset="S" onclick="applySizePreset('S')">S (15, 11, 12, 11, 9 mm)</button>
+            <button type="button" class="preset-btn" data-preset="M" onclick="applySizePreset('M')">M (16, 12, 13, 12, 9 mm)</button>
+            <button type="button" class="preset-btn" data-preset="L" onclick="applySizePreset('L')">L (18, 13, 14, 13, 10 mm)</button>
+            <button type="button" class="preset-btn" data-preset="CUSTOM" onclick="applySizePreset('CUSTOM')">Custom mm</button>
+          </div>
+
+          <div class="finger-grid">
+            <div class="finger-cell">
+              <label>Thumb (mm)</label>
+              <input type="number" id="sz-thumb" min="10" max="22" value="15" oninput="markCustomPreset()" />
+            </div>
+            <div class="finger-cell">
+              <label>Index (mm)</label>
+              <input type="number" id="sz-index" min="8" max="18" value="11" oninput="markCustomPreset()" />
+            </div>
+            <div class="finger-cell">
+              <label>Middle (mm)</label>
+              <input type="number" id="sz-middle" min="9" max="19" value="12" oninput="markCustomPreset()" />
+            </div>
+            <div class="finger-cell">
+              <label>Ring (mm)</label>
+              <input type="number" id="sz-ring" min="8" max="18" value="11" oninput="markCustomPreset()" />
+            </div>
+            <div class="finger-cell">
+              <label>Pinky (mm)</label>
+              <input type="number" id="sz-pinky" min="6" max="15" value="9" oninput="markCustomPreset()" />
+            </div>
+            <div class="finger-cell">
+              <label>Nail Shape</label>
+              <select id="sz-shape">
+                <option value="Almond">Almond</option>
+                <option value="Coffin / Ballerina">Coffin / Ballerina</option>
+                <option value="Square">Square</option>
+                <option value="Stiletto">Stiletto</option>
+                <option value="Short Oval">Short Oval</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 12px;">
+            <label>Delivery Address &amp; Pincode (For Pan-India Shipping)</label>
+            <input type="text" id="book-address" placeholder="House/Flat No, Street, City, State &amp; 6-digit Pincode" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Preferred Date / Dispatch By</label>
+          <input type="date" id="book-date" required />
+        </div>
+        <div class="field">
+          <label>Preferred Time Slot</label>
+          <select id="book-time">
+            <option>11:00 AM</option>
+            <option>01:00 PM</option>
+            <option>03:00 PM</option>
+            <option>05:00 PM</option>
+            <option>07:00 PM</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Nail Art Inspo / Custom Notes (Extra on designs)</label>
+          <input type="text" id="book-notes" placeholder="Describe colors, chrome, 3D charms, or paste Instagram inspo note..." />
+        </div>
+        <div class="field full">
+          <button type="submit" class="btn-gold btn-lg full-btn">Confirm Booking &amp; Send on WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="client-dashboard" class="section hidden">
+    <div class="dashboard-box">
+      <div class="dash-header">
+        <div>
+          <span class="sub-label">CLIENT LOYALTY VAULT</span>
+          <h2 id="client-welcome">Welcome Back</h2>
+          <p id="client-phone-display"></p>
+        </div>
+        <div class="dash-actions">
+          <button class="btn-outline" onclick="logoutPortal()">Logout</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card gold-glow">
+          <span>Available Glam Points</span>
+          <strong id="client-points">0</strong>
+          <small>100 Pts = Rs.100 Discount</small>
+        </div>
+        <div class="kpi-card">
+          <span>Total Studio Visits</span>
+          <strong id="client-visits">0</strong>
+          <small>VIP Member</small>
+        </div>
+        <div class="kpi-card">
+          <span>Lifetime Glow Spend</span>
+          <strong id="client-spent">Rs.0</strong>
+          <small>Shreys Privilege</small>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">Your Appointment &amp; Order History</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date &amp; Slot</th>
+              <th>Service</th>
+              <th>Mode &amp; Fit</th>
+              <th>Amount</th>
+              <th>Points Earned</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="client-bookings-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="owner-dashboard" class="section hidden">
+    <div class="dashboard-box owner-theme">
+      <div class="dash-header">
+        <div>
+          <span class="sub-label">SHREYS STUDIO COMMAND CENTER</span>
+          <h2>Owner Management Portal</h2>
+          <p>Manage bookings, custom press-on sizes, final design bills &amp; loyalty points</p>
+        </div>
+        <div class="dash-actions">
+          <button class="btn-emerald" onclick="loadOwnerData()">Refresh</button>
+          <button class="btn-outline" onclick="logoutPortal()">Exit Owner Mode</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card gold-glow">
+          <span>Total Revenue</span>
+          <strong id="owner-revenue">Rs.0</strong>
+          <small>Completed Bookings</small>
+        </div>
+        <div class="kpi-card">
+          <span>Total Bookings</span>
+          <strong id="owner-total-bookings">0</strong>
+          <small>Studio &amp; Press-Ons</small>
+        </div>
+        <div class="kpi-card">
+          <span>Pending Requests</span>
+          <strong id="owner-pending">0</strong>
+          <small>Awaiting Confirmation</small>
+        </div>
+        <div class="kpi-card">
+          <span>Registered Clients</span>
+          <strong id="owner-clients-count">0</strong>
+          <small>Loyalty Members</small>
+        </div>
+      </div>
+
+      <div class="walkin-panel">
+        <h3>Quick Walk-In Bill &amp; Instant Points Credit</h3>
+        <form id="walkin-form" class="walkin-grid">
+          <input type="text" id="walkin-name" placeholder="Client Name" required />
+          <input type="tel" id="walkin-phone" placeholder="10-Digit Mobile" maxlength="10" required />
+          <select id="walkin-service" required></select>
+          <input type="number" id="walkin-amount" placeholder="Final Bill Rs. (incl. art)" required />
+          <input type="number" id="walkin-redeem" placeholder="Redeem Pts (0)" value="0" min="0" />
+          <button type="submit" class="btn-gold">Complete &amp; Credit Points</button>
+        </form>
+      </div>
+
+      <h3 class="sub-heading">All Appointments &amp; Custom Press-On Orders</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Service, Size &amp; Inspo</th>
+              <th>Date / Slot</th>
+              <th>Final Bill (Rs.)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="owner-bookings-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeAuthModal()">X</button>
+      <div id="client-auth-box">
+        <span class="sub-label">GLAM LOYALTY VAULT</span>
+        <h3>Client Login / Register</h3>
+        <p>Enter your mobile number &amp; 4-digit PIN. New clients receive <strong>100 Welcome Points</strong> automatically!</p>
+        <form id="client-login-form">
+          <input type="text" id="auth-client-name" placeholder="Your Name (Required for new members)" />
+          <input type="tel" id="auth-client-phone" placeholder="10-Digit Mobile Number" maxlength="10" required />
+          <input type="password" id="auth-client-pin" placeholder="4-Digit PIN (Default: 1234)" maxlength="4" required />
+          <button type="submit" class="btn-gold full-btn">Access My Glam Points</button>
+        </form>
+      </div>
+
+      <div id="owner-auth-box" class="hidden">
+        <span class="sub-label">STUDIO ADMIN</span>
+        <h3>Shreys Owner Login</h3>
+        <p>Enter your studio master PIN to manage appointments, billing, and client points.</p>
+        <form id="owner-login-form">
+          <input type="password" id="auth-owner-pin" placeholder="Enter Owner PIN" required />
+          <button type="submit" class="btn-gold full-btn">Unlock Studio Dashboard</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>Shreys Nail Studio</h3>
+        <p>Beautiful Nails. Confident You. Women-owned luxury nail studio in Hubballi.</p>
+      </div>
+      <div>
+        <h4>Studio Address</h4>
+        <p>HNO-20, SilverTown 2nd Main Road, Nehru Nagar 4th Cross, Gokul Rd, Hubballi, Karnataka 580030</p>
+      </div>
+      <div>
+        <h4>Connect &amp; Book</h4>
+        <p>WhatsApp / Call: <a href="https://wa.me/919108683520" target="_blank">+91 91086 83520</a></p>
+        <p>Instagram: <a href="https://instagram.com/shreys_nail_studio" target="_blank">@shreys_nail_studio</a></p>
+      </div>
+    </div>
+    <p class="copyright">2026 Shreys Nail Studio • Hubballi</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
