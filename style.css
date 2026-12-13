@@ -454,3 +454,4 @@ th { color: var(--gold-light); font-weight: 600; background: rgba(2, 31, 30, 0.6
   .hero { grid-template-columns: 1fr; padding-top: 36px; }
   .form-grid { grid-template-columns: 1fr; }
 }
+.status-Declined { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
