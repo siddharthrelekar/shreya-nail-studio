@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --emerald-deep: #021f1e;
   --emerald-main: #053835;
   --emerald-card: #084743;
@@ -18,7 +18,11 @@ body {
   color: var(--ivory);
   line-height: 1.6;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
+
+main { flex: 1; }
 
 h1, h2, h3, h4 {
   font-family: 'Cormorant Garamond', serif;
@@ -41,7 +45,7 @@ h1, h2, h3, h4 {
   align-items: center;
   padding: 18px 6%;
   border-bottom: 1px solid var(--border-gold);
-  background: rgba(2, 31, 30, 0.9);
+  background: rgba(2, 31, 30, 0.92);
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
@@ -50,7 +54,7 @@ h1, h2, h3, h4 {
   gap: 12px;
 }
 
-.brand { display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand-emblem {
   width: 44px; height: 44px;
   border-radius: 50%;
@@ -67,14 +71,19 @@ h1, h2, h3, h4 {
 .brand h1 span { color: var(--ivory); font-weight: 600; }
 .tagline { font-size: 0.75rem; color: var(--text-muted); }
 
-.nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.nav-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-button {
+a.nav-link, button {
   cursor: pointer;
   border: none;
   border-radius: 999px;
   font-family: inherit;
   font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: all 0.25s ease;
 }
 
@@ -100,7 +109,10 @@ button {
   border: 1px solid var(--border-gold);
   padding: 9px 18px;
 }
-.btn-outline:hover { border-color: var(--gold-light); }
+.btn-outline:hover, .btn-outline.active-page {
+  border-color: var(--gold-light);
+  background: rgba(212, 175, 55, 0.14);
+}
 
 .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
 
@@ -109,7 +121,7 @@ button {
   color: var(--text-muted);
   padding: 9px 16px;
 }
-.btn-ghost:hover { color: var(--gold-light); }
+.btn-ghost:hover, .btn-ghost.active-page { color: var(--gold-light); border: 1px solid var(--border-gold); }
 
 .btn-lg { padding: 14px 28px; font-size: 0.95rem; }
 .full-btn { width: 100%; border-radius: 12px; }
@@ -174,8 +186,25 @@ button {
 .vip-mid h3 { font-size: 2.1rem; color: var(--ivory); margin: 14px 0 6px; }
 .vip-mid p { color: var(--text-muted); font-size: 0.9rem; }
 
-.section { padding: 56px 6%; max-width: 1320px; margin: 0 auto; }
-.section-head { text-align: center; margin-bottom: 38px; }
+.feature-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  padding: 10px 6% 56px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.feature-tile {
+  background: rgba(8, 71, 67, 0.55);
+  border: 1px solid var(--border-gold);
+  border-radius: 20px;
+  padding: 24px;
+}
+.feature-tile h3 { color: var(--gold-light); font-size: 1.5rem; margin-bottom: 8px; }
+.feature-tile p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+.section { padding: 48px 6%; max-width: 1320px; margin: 0 auto; }
+.section-head { text-align: center; margin-bottom: 34px; }
 .section-head.left { text-align: left; }
 .sub-label {
   color: var(--gold-primary);
@@ -190,7 +219,7 @@ button {
 
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 24px;
 }
 .menu-card {
@@ -199,6 +228,9 @@ button {
   border-radius: 20px;
   padding: 26px;
   backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .menu-card h3 {
   font-size: 1.55rem;
@@ -217,13 +249,27 @@ button {
 }
 .menu-item:last-child { border-bottom: none; }
 .menu-item span { font-size: 0.94rem; }
+.menu-right { display: flex; align-items: center; gap: 10px; }
 .menu-price {
   color: var(--gold-light);
   font-weight: 700;
   white-space: nowrap;
 }
+.book-mini {
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--gold-light);
+  border: 1px solid var(--border-gold);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  text-decoration: none;
+}
+.book-mini:hover {
+  background: var(--gold-primary);
+  color: var(--emerald-deep);
+}
 .menu-note {
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: 0.8rem;
   color: var(--gold-light);
   background: rgba(212, 175, 55, 0.12);
@@ -232,13 +278,20 @@ button {
   text-align: center;
 }
 
-.booking-card, .dashboard-box {
-  background: rgba(5, 56, 53, 0.82);
+.booking-card, .dashboard-box, .auth-page-card {
+  background: rgba(5, 56, 53, 0.85);
   border: 1px solid var(--gold-primary);
   border-radius: 24px;
   padding: 36px;
   box-shadow: 0 20px 50px rgba(0,0,0,0.4);
 }
+.auth-page-card {
+  max-width: 480px;
+  margin: 20px auto;
+}
+.auth-page-card h2 { font-size: 2.2rem; color: var(--gold-light); margin-bottom: 8px; }
+.auth-page-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 20px; }
+.auth-page-card form { display: flex; flex-direction: column; gap: 14px; }
 
 .form-grid {
   display: grid;
@@ -307,11 +360,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold-light); }
   grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
   gap: 10px;
 }
-.finger-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
+.finger-cell { display: flex; flex-direction: column; gap: 5px; }
 .finger-cell label { font-size: 0.78rem; color: var(--text-muted); }
 .finger-cell input, .finger-cell select { padding: 9px 10px; font-size: 0.9rem; }
 
@@ -382,35 +431,6 @@ th { color: var(--gold-light); font-weight: 600; background: rgba(2, 31, 30, 0.6
 .status-Pending { background: rgba(246, 226, 153, 0.2); color: var(--gold-light); }
 .status-Completed { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
 .status-Cancelled { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(1, 16, 15, 0.85);
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  z-index: 100;
-}
-.modal-card {
-  background: var(--emerald-main);
-  border: 1.5px solid var(--gold-primary);
-  border-radius: 22px;
-  padding: 32px;
-  max-width: 430px;
-  width: 100%;
-  position: relative;
-}
-.modal-card h3 { font-size: 1.9rem; color: var(--gold-light); margin-bottom: 8px; }
-.modal-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px; }
-.modal-card form { display: flex; flex-direction: column; gap: 12px; }
-.close-btn {
-  position: absolute;
-  top: 16px; right: 16px;
-  background: transparent;
-  color: var(--gold-light);
-  font-size: 1.2rem;
-}
 
 .footer {
   border-top: 1px solid var(--border-gold);
